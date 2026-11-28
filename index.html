@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sala do Futuro - Acesso Acadêmico</title>
+  <title>Sala do Futuro - Painel do Aluno</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -15,8 +15,8 @@
       --border: #334155;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding: 16px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .container { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 16px; }
+    body { background-color: var(--bg); color: var(--text); padding: 16px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+    .container { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
     
     .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
     h1 { font-size: 1.25rem; font-weight: 700; text-align: center; margin-bottom: 6px; }
@@ -32,13 +32,15 @@
     .btn { background: var(--accent); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; transition: background 0.2s; font-size: 0.95rem; }
     .btn:hover { background: var(--accent-hover); }
     
-    .footer-info { font-size: 0.75rem; color: var(--text-muted); text-align: center; margin-top: 12px; line-height: 1.4; }
+    .oculto { display: none !important; }
+    .tarefa-item { background: #0f172a; padding: 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--border); }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <div class="card">
+    <!-- TELA DE LOGIN -->
+    <div class="card" id="secao-login">
       <h1>🎒 Sala do Futuro</h1>
       <p class="sub">Acesse com suas credenciais da Secretaria Escolar Digital</p>
       
@@ -55,10 +57,18 @@
 
         <button type="submit" id="btn-entrar" class="btn">Entrar no Sistema</button>
       </form>
+    </div>
 
-      <div class="footer-info">
-        🔒 Seus dados são processados com segurança no seu servidor local.
+    <!-- TELA DO PAINEL DE TAREFAS (Aparece após o login) -->
+    <div class="card oculto" id="secao-painel">
+      <h1>📚 Suas Tarefas</h1>
+      <p class="sub" id="info-aluno">Carregando dados...</p>
+      
+      <div id="lista-pendencias">
+        <!-- As tarefas puxadas do servidor aparecem aqui -->
       </div>
+
+      <button class="btn" onclick="sair()" style="background: #ef4444; margin-top: 12px;">Sair / Trocar Conta</button>
     </div>
   </div>
 
@@ -75,37 +85,58 @@
         return;
       }
 
-      btn.textContent = "Conectando...";
+      btn.textContent = "Sincronizando...";
       btn.disabled = true;
 
-      // URL dinâmica gerada pelo seu Cloudflare Tunnel no Termux
       const urlServidor = "https://exchanges-def-arrival-advance.trycloudflare.com/api/login";
 
       try {
         const resposta = await fetch(urlServidor, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ra, digito, senha })
         });
 
         const resultado = await resposta.json();
 
         if (resposta.ok) {
-          alert("Sucesso: " + resultado.mensagem);
-          localStorage.setItem("usuario_ra", resultado.aluno);
-          // Aqui você pode redirecionar para a tela interna do painel futuramente
+          // Salva na sessão do navegador
+          localStorage.setItem("usuario_logado", resultado.aluno);
+          
+          // Preenche as tarefas na tela
+          const containerTarefas = document.getElementById("lista-pendencias");
+          containerTarefas.innerHTML = "";
+          
+          resultado.tarefas.forEach(t => {
+            containerTarefas.innerHTML += `
+              <div class="tarefa-item">
+                <strong>${t.materia}</strong>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">${t.titulo}</p>
+              </div>
+            `;
+          });
+
+          document.getElementById("info-aluno").textContent = `Aluno: ${resultado.aluno}`;
+
+          // Alterna as telas
+          document.getElementById("secao-login").classList.add("oculto");
+          document.getElementById("secao-painel").classList.remove("oculto");
         } else {
           alert("Erro: " + resultado.mensagem);
         }
       } catch (erro) {
-        alert("Erro de conexão com o servidor no Termux. Verifique se o Flask e o túnel estão rodando.");
+        alert("Erro de conexão com o servidor no Termux.");
         console.error(erro);
       } finally {
         btn.textContent = "Entrar no Sistema";
         btn.disabled = false;
       }
+    }
+
+    function sair() {
+      localStorage.removeItem("usuario_logado");
+      document.getElementById("secao-painel").classList.add("oculto");
+      document.getElementById("secao-login").classList.remove("oculto");
     }
   </script>
 </body>
