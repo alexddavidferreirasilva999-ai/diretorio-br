@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EstudoPro - Painel Acadêmico</title>
+  <title>Sala do Futuro - Painel Acadêmico Leve</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -19,7 +19,7 @@
     body { background-color: var(--bg); color: var(--text); padding: 16px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
     .container { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 16px; }
     header { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 16px; border-radius: 12px; border: 1px solid var(--border); }
-    h1 { font-size: 1.25rem; font-weight: 700; }
+    h1 { font-size: 1.15rem; font-weight: 700; }
     .badge-status { font-size: 0.75rem; padding: 4px 8px; border-radius: 20px; font-weight: bold; text-transform: uppercase; }
     .badge-free { background: var(--border); color: var(--text-muted); }
     .badge-pro { background: var(--pro-gold); color: #000; }
@@ -40,26 +40,29 @@
 
   <div class="container">
     <header>
-      <h1>📚 EstudoPro</h1>
+      <h1>🎒 Sala do Futuro (Leve)</h1>
       <span id="status-badge" class="badge-status badge-free">Free</span>
     </header>
 
+    <!-- Painel de Tarefas Escolares -->
     <div class="card">
-      <h2>Suas Metas de Hoje</h2>
+      <h2>Suas Pendências da Semana</h2>
       <div id="lista-tarefas" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
         <label style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem;">
-          <input type="checkbox" style="width: auto; margin: 0;"> Revisar Matéria de Matemática
+          <input type="checkbox" style="width: auto; margin: 0;"> Atividade de Matemática (CMSP)
         </label>
         <label style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem;">
-          <input type="checkbox" style="width: auto; margin: 0;"> Fazer Resumo de História
+          <input type="checkbox" style="width: auto; margin: 0;"> Redação / Língua Portuguesa
         </label>
       </div>
+      <p style="font-size: 0.75rem; color: var(--text-muted);">* Dados salvos localmente no seu celular com total segurança e privacidade.</p>
     </div>
 
+    <!-- Área de Ativação Pro -->
     <div class="card" id="card-pro-area">
-      <h2>Assinatura Pro (R$ 25 / 38 dias)</h2>
+      <h2>Versão Pro (R$ 25 / 38 dias)</h2>
       <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
-        Desbloqueie ciclos avançados, simulador de desempenho e suporte prioritário. Se o plano expirar, seus dados ficam salvos e congelados com segurança!
+        Desbloqueie ferramentas avançadas de organização e suporte. Se o plano expirar, seus dados continuam salvos e congelados com segurança!
       </p>
       
       <div id="secao-ativacao">
