@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diretório BR — Categorias</title>
+  <link rel="stylesheet" href="./assets/css/theme.css" />
+  <link rel="stylesheet" href="./assets/css/categorias.css" />
+</head>
+<body>
+  <div id="backdrop" class="backdrop"></div>
+
+  <aside id="drawer" class="drawer" aria-label="Menu de navegação">
+    <div class="drawer-header">
+      <strong style="color:#fca5a5;">Menu Diretório BR</strong>
+      <button id="fechar-menu" class="menu-btn" aria-label="Fechar menu">✕</button>
+    </div>
+    <a href="./home.html">🏠 Início</a>
+    <a href="./publicar-servidor.html">➕ publicar-servidor</a>
+    <a href="./pagamento-e-planos.html">💳 pagamento e planos</a>
+    <a href="./categorias.html">🏷️ categorias</a>
+  </aside>
+
+  <header class="topbar">
+    <button id="abrir-menu" class="menu-btn" aria-label="Abrir menu">☰</button>
+    <span class="brand">DIRETORIO BR</span>
+    <span style="font-size:0.8rem; color:var(--texto-suave);">Categorias</span>
+  </header>
+
+  <main class="container">
+    <h1 style="margin-bottom: 6px;">Pesquisar por Categorias</h1>
+    <p style="color: var(--texto-suave); font-size: 0.92rem; margin-bottom: 16px;">
+      Digite uma categoria ou tipo de grupo para encontrar os servidores correspondentes.
+    </p>
+
+    <div class="busca-box">
+      <input id="busca-categoria" type="search" placeholder="Ex: anime, jogos, amizade, música..." />
+      <button id="limpar-busca" type="button" class="btn-secundario">Limpar</button>
+    </div>
+
+    <div id="sugestoes-cats" class="sugestoes-cats"></div>
+    <div id="resultado-categorias"></div>
+  </main>
+
+  <script src="./assets/js/storage.js"></script>
+  <script src="./assets/js/categorias.js"></script>
+</body>
+</html>

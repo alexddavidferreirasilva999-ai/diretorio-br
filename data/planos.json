@@ -1,0 +1,42 @@
+{
+  "modo": "pagamentos_comuns",
+  "pacotes_avulsos": [
+    {
+      "id": "impulso-3d",
+      "nome": "Impulso Rápido",
+      "preco": "R$ 4,90",
+      "duracao": "3 dias",
+      "destaque": "Teste rápido de visibilidade"
+    },
+    {
+      "id": "semana-7d",
+      "nome": "Destaque Semanal",
+      "preco": "R$ 9,90",
+      "duracao": "7 dias",
+      "destaque": "1 semana inteira no radar"
+    },
+    {
+      "id": "quinzena-15d",
+      "nome": "Quinzena Ativa",
+      "preco": "R$ 17,90",
+      "duracao": "15 dias",
+      "destaque": "Mais tempo de vitrine"
+    },
+    {
+      "id": "mes-30d",
+      "nome": "Mês Completo",
+      "preco": "R$ 29,90",
+      "duracao": "30 dias",
+      "destaque": "Melhor custo-benefício mensal"
+    }
+  ],
+  "vip_mensal": {
+    "preco": "R$ 19,90/mês",
+    "duracao_servidor": "30 dias por servidor publicado",
+    "beneficios": [
+      "Acesso a conteúdo exclusivo VIP",
+      "Servidores ficam no topo acima dos comuns",
+      "Servidores publicados permanecem ativos por 30 dias enquanto o VIP estiver ativo"
+    ]
+  }
+}

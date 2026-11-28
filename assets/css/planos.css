@@ -1,0 +1,65 @@
+.modo-toggle {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--vermelho-escuro);
+  background: var(--bg-card);
+  color: var(--texto-principal);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tab-btn.ativa {
+  background: linear-gradient(135deg, #991b1b, #dc2626);
+  border-color: #ef4444;
+  color: #fff;
+}
+
+.grid-planos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.plano-card {
+  background: var(--bg-elevado);
+  border: 1px solid var(--vermelho-escuro);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.preco-destaque {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #fca5a5;
+}
+
+.vip-box {
+  background: linear-gradient(160deg, #24080d, #12090b);
+  border: 1px solid var(--vermelho-vivo);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 14px;
+}
+
+.aviso-confirmacao {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #ef4444;
+  background: rgba(127, 29, 29, 0.3);
+  color: #fecaca;
+  font-size: 0.9rem;
+  display: none;
+}
