@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sala do Futuro - Painel Acadêmico Leve</title>
+  <title>Sala do Futuro - Acesso Acadêmico</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -16,140 +16,73 @@
       --border: #334155;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding: 16px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
-    .container { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 16px; }
-    header { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 16px; border-radius: 12px; border: 1px solid var(--border); }
-    h1 { font-size: 1.15rem; font-weight: 700; }
-    .badge-status { font-size: 0.75rem; padding: 4px 8px; border-radius: 20px; font-weight: bold; text-transform: uppercase; }
-    .badge-free { background: var(--border); color: var(--text-muted); }
-    .badge-pro { background: var(--pro-gold); color: #000; }
+    body { background-color: var(--bg); color: var(--text); padding: 16px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .container { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 16px; }
     
-    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .card h2 { font-size: 1rem; margin-bottom: 12px; color: var(--text-muted); }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+    h1 { font-size: 1.25rem; font-weight: 700; text-align: center; margin-bottom: 6px; }
+    p.sub { font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
     
-    .btn { background: var(--accent); color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; transition: background 0.2s; }
+    .input-group { display: flex; gap: 8px; margin-bottom: 12px; }
+    input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; }
+    
+    .input-ra { flex: 3; }
+    .input-digito { flex: 1; text-align: center; }
+    .input-uf { flex: 1; text-align: center; text-transform: uppercase; background: #334155; font-weight: bold; }
+
+    .btn { background: var(--accent); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; transition: background 0.2s; font-size: 0.95rem; }
     .btn:hover { background: var(--accent-hover); }
-    .btn-pro { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; }
     
-    input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-bottom: 8px; }
-    .oculto { display: none !important; }
-    .aviso-congelado { font-size: 0.85rem; color: #facc15; margin-top: 8px; line-height: 1.4; }
+    .footer-info { font-size: 0.75rem; color: var(--text-muted); text-align: center; margin-top: 12px; line-height: 1.4; }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <header>
-      <h1>🎒 Sala do Futuro (Leve)</h1>
-      <span id="status-badge" class="badge-status badge-free">Free</span>
-    </header>
-
-    <!-- Painel de Tarefas Escolares -->
     <div class="card">
-      <h2>Suas Pendências da Semana</h2>
-      <div id="lista-tarefas" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
-        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem;">
-          <input type="checkbox" style="width: auto; margin: 0;"> Atividade de Matemática (CMSP)
-        </label>
-        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem;">
-          <input type="checkbox" style="width: auto; margin: 0;"> Redação / Língua Portuguesa
-        </label>
-      </div>
-      <p style="font-size: 0.75rem; color: var(--text-muted);">* Dados salvos localmente no seu celular com total segurança e privacidade.</p>
-    </div>
-
-    <!-- Área de Ativação Pro -->
-    <div class="card" id="card-pro-area">
-      <h2>Versão Pro (R$ 25 / 38 dias)</h2>
-      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
-        Desbloqueie ferramentas avançadas de organização e suporte. Se o plano expirar, seus dados continuam salvos e congelados com segurança!
-      </p>
+      <h1>🎒 Sala do Futuro</h1>
+      <p class="sub">Acesse com suas credenciais da Secretaria Escolar Digital</p>
       
-      <div id="secao-ativacao">
-        <input type="text" id="input-token" placeholder="Digite seu código de ativação...">
-        <button class="btn btn-pro" onclick="ativarPro()">Ativar Versão Pro</button>
-      </div>
+      <form onsubmit="realizarLogin(event)">
+        <!-- Linha do RA + Dígito + UF -->
+        <div class="input-group">
+          <input type="text" id="ra" placeholder="RA" required class="input-ra" maxlength="12">
+          <input type="text" id="digito" placeholder="Díg." required class="input-digito" maxlength="2">
+          <input type="text" id="uf" value="SP" readonly class="input-uf">
+        </div>
 
-      <div id="secao-ativo" class="oculto">
-        <p style="font-size: 0.9rem; margin-bottom: 8px; color: #4ade80; font-weight: 600;">✨ Sua conta Pro está ativa!</p>
-        <p id="info-validade" style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;"></p>
-      </div>
+        <!-- Campo de Senha -->
+        <div style="margin-bottom: 16px;">
+          <input type="password" id="senha" placeholder="Senha da Secretaria" required>
+        </div>
 
-      <div id="secao-expirado" class="oculto">
-        <p class="aviso-congelado">⚠️ Seu plano Pro expirou. Seus dados continuam salvos e congelados com segurança! Renove para liberar os recursos avançados novamente.</p>
-        <input type="text" id="input-token-renovacao" placeholder="Novo código de ativação..." style="margin-top: 10px;">
-        <button class="btn btn-pro" onclick="ativarPro()">Renovar por R$ 25</button>
+        <button type="submit" class="btn">Entrar no Sistema</button>
+      </form>
+
+      <div class="footer-info">
+        🔒 Seus dados são processados com segurança para carregar suas pendências acadêmicas.
       </div>
     </div>
   </div>
 
   <script>
-    function obterDeviceId() {
-      let did = localStorage.getItem("estudo_device_id");
-      if (!did) {
-        did = "dev_" + Math.random().toString(36).substring(2) + Date.now().toString(36);
-        localStorage.setItem("estudo_device_id", did);
-      }
-      return did;
-    }
+    function realizarLogin(event) {
+      event.preventDefault();
+      const ra = document.getElementById("ra").value.trim();
+      const digito = document.getElementById("digito").value.trim();
+      const senha = document.getElementById("senha").value;
 
-    function verificarAssinatura() {
-      const dadosPro = JSON.parse(localStorage.getItem("estudo_pro_dados") || "null");
-      const badge = document.getElementById("status-badge");
-      const ativacao = document.getElementById("secao-ativacao");
-      const ativo = document.getElementById("secao-ativo");
-      const expirado = document.getElementById("secao-expirado");
-
-      if (!dadosPro) {
-        badge.className = "badge-status badge-free";
-        badge.textContent = "Free";
-        ativacao.classList.remove("oculto");
-        ativo.classList.add("oculto");
-        expirado.classList.add("oculto");
+      if (!ra || !digito || !senha) {
+        alert("Preencha todos os campos.");
         return;
       }
 
-      const agora = new Date().getTime();
-      if (agora < dadosPro.expiraEm) {
-        badge.className = "badge-status badge-pro";
-        badge.textContent = "Pro";
-        ativacao.classList.add("oculto");
-        expirado.classList.add("oculto");
-        ativo.classList.remove("oculto");
-        
-        const diasRestantes = Math.ceil((dadosPro.expiraEm - agora) / (1000 * 60 * 60 * 24));
-        document.getElementById("info-validade").textContent = `Expira em ${diasRestantes} dia(s). Dispositivo vinculado com segurança.`;
-      } else {
-        badge.className = "badge-status badge-free";
-        badge.textContent = "Pro Expirado";
-        ativacao.classList.add("oculto");
-        ativo.classList.add("oculto");
-        expirado.classList.remove("oculto");
-      }
+      // Salvamos temporariamente o RA para exibir no painel interno depois
+      localStorage.setItem("usuario_ra", `${ra}-${digito}SP`);
+      
+      alert("Autenticando na Sala do Futuro...");
+      // Aqui o script fará a ponte com o backend no Termux para autenticar e buscar os dados
     }
-
-    function ativarPro() {
-      const inputId = document.getElementById("input-token").value.trim() || document.getElementById("input-token-renovacao").value.trim();
-      if (!inputId) {
-        alert("Digite um código de ativação válido.");
-        return;
-      }
-
-      const trintaOitoDiasMs = 38 * 24 * 60 * 60 * 1000;
-      const expiracao = new Date().getTime() + trintaOitoDiasMs;
-
-      const dadosPro = {
-        token: inputId,
-        deviceId: obterDeviceId(),
-        expiraEm: expiracao
-      };
-
-      localStorage.setItem("estudo_pro_dados", JSON.stringify(dadosPro));
-      alert("Plano Pro ativado com sucesso por 38 dias!");
-      verificarAssinatura();
-    }
-
-    window.addEventListener("DOMContentLoaded", verificarAssinatura);
   </script>
 </body>
 </html>
