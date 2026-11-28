@@ -1,15 +1,8 @@
 const IMAGEM_FALLBACK = "https://placehold.co/400x300/141821/94a3b8?text=Oferta+Verificada";
 
-let todosProdutos = [];
-let configSite = { webhook_busca_bot: "" };
-
-function normalizarTexto(txt) {
-  return String(txt || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-}
+let produtosAtuais = [];
+let configSite = { afiliado_ml: "", afiliado_shopee: "", afiliado_amazon: "" };
+let ultimoTermoBuscado = "";
 
 function formatarMoeda(valor) {
   const num = Number(valor);
@@ -42,38 +35,75 @@ function exibirErro(mensagem) {
   box.classList.remove("oculto");
 }
 
-function validarProduto(item) {
-  if (!item || typeof item !== "object") return null;
-  const precoAtual = Number(item.preco_atual);
-  if (!item.titulo || !Number.isFinite(precoAtual) || precoAtual <= 0) return null;
-
-  let linkSeguro = "#";
-  try {
-    const u = new URL(String(item.link || ""));
-    if (u.protocol === "https:" || u.protocol === "http:") {
-      linkSeguro = u.href;
-    }
-  } catch (_) {
-    linkSeguro = "#";
-  }
-
-  return {
-    id: String(item.id || Math.random().toString(36).slice(2)),
-    titulo: String(item.titulo).trim(),
-    loja: String(item.loja || "Loja").trim(),
-    preco_original: Number(item.preco_original) || precoAtual,
-    preco_atual: precoAtual,
-    estrelas: Math.min(5, Math.max(0, Number(item.estrelas) || 0)),
-    avaliacoes: Math.max(0, parseInt(item.avaliacoes, 10) || 0),
-    frete_gratis: Boolean(item.frete_gratis),
-    imagem: String(item.imagem || IMAGEM_FALLBACK).trim(),
-    link: linkSeguro,
-    tags: Array.isArray(item.tags) ? item.tags.map(String) : []
-  };
+function montarLinkAfiliadoML(permalink) {
+  if (!permalink) return "#";
+  const tag = (configSite.afiliado_ml || "").trim();
+  if (!tag) return permalink;
+  const sep = permalink.includes("?") ? "&" : "?";
+  return `${permalink}${sep}matt_tool=${encodeURIComponent(tag)}`;
 }
 
-function aplicarFiltros() {
-  const termo = normalizarTexto(document.getElementById("input-busca").value);
+async function buscarAoVivoMercadoLivre(termo) {
+  const url = `https://api.mercadolibre.com/sites/MLB/search?q=${encodeURIComponent(termo)}&limit=36`;
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`Falha na busca ao vivo (HTTP ${resp.status})`);
+  const dados = await resp.json();
+
+  const lista = [];
+  for (const item of (dados.results || [])) {
+    const precoAtual = Number(item.price || 0);
+    if (precoAtual <= 0) continue;
+
+    const precoOrig = Number(item.original_price || precoAtual);
+    const reviews = item.reviews || {};
+    const estrelas = Number(reviews.rating_average || 4.6);
+    const totalAv = parseInt(reviews.total || item.sold_quantity || 10, 10);
+    const thumb = String(item.thumbnail || "")
+      .replace("http://", "https://")
+      .replace("-I.jpg", "-O.jpg");
+
+    lista.push({
+      id: `mlb-${item.id}`,
+      titulo: String(item.title || "").trim(),
+      loja: "Mercado Livre",
+      preco_original: precoOrig,
+      preco_atual: precoAtual,
+      estrelas: Math.min(5, Math.max(0, estrelas)),
+      avaliacoes: Math.max(0, totalAv),
+      frete_gratis: Boolean(item.shipping && item.shipping.free_shipping),
+      imagem: thumb || IMAGEM_FALLBACK,
+      link: montarLinkAfiliadoML(item.permalink)
+    });
+  }
+  return lista;
+}
+
+async function executarPesquisa(termoDigitado) {
+  const termo = String(termoDigitado || "").trim() || "mais vendidos";
+  ultimoTermoBuscado = termo;
+
+  const contador = document.getElementById("contador-resultados");
+  const grid = document.getElementById("grid-produtos");
+  const vazio = document.getElementById("estado-vazio");
+
+  contador.textContent = `Buscando "${termo}" nas plataformas...`;
+  grid.innerHTML = "";
+  vazio.classList.add("oculto");
+  exibirErro("");
+
+  try {
+    produtosAtuais = await buscarAoVivoMercadoLivre(termo);
+    const agora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    document.getElementById("ultima-atualizacao").textContent = `Busca ao vivo às ${agora}`;
+    aplicarFiltrosLocais();
+  } catch (err) {
+    produtosAtuais = [];
+    contador.textContent = "0 produto(s) encontrado(s)";
+    exibirErro(`Não foi possível concluir a busca ao vivo: ${err.message}`);
+  }
+}
+
+function aplicarFiltrosLocais() {
   const ordem = document.getElementById("filtro-ordenar").value;
   const loja = document.getElementById("filtro-loja").value;
   const estrelasMin = Number(document.getElementById("filtro-estrelas").value) || 0;
@@ -81,18 +111,11 @@ function aplicarFiltros() {
   const precoMax = precoMaxRaw ? Number(precoMaxRaw) : Infinity;
   const apenasFreteGratis = document.getElementById("filtro-frete-gratis").checked;
 
-  let filtrados = todosProdutos.filter((p) => {
+  const filtrados = produtosAtuais.filter((p) => {
     if (loja !== "todas" && p.loja !== loja) return false;
     if (p.estrelas < estrelasMin) return false;
     if (Number.isFinite(precoMax) && precoMax > 0 && p.preco_atual > precoMax) return false;
     if (apenasFreteGratis && !p.frete_gratis) return false;
-
-    if (termo) {
-      const alvo = normalizarTexto(`${p.titulo} ${p.loja} ${p.tags.join(" ")}`);
-      const palavras = termo.split(/\s+/);
-      const bateTodas = palavras.every((pal) => alvo.includes(pal));
-      if (!bateTodas) return false;
-    }
     return true;
   });
 
@@ -105,23 +128,21 @@ function aplicarFiltros() {
     return calcularScoreCustoBeneficio(b) - calcularScoreCustoBeneficio(a);
   });
 
-  renderizarProdutos(filtrados, termo);
+  renderizarProdutos(filtrados);
 }
 
-function renderizarProdutos(lista, termoBuscado) {
+function renderizarProdutos(lista) {
   const grid = document.getElementById("grid-produtos");
   const vazio = document.getElementById("estado-vazio");
   const contador = document.getElementById("contador-resultados");
 
-  contador.textContent = `${lista.length} produto(s) encontrado(s)`;
+  contador.textContent = `${lista.length} produto(s) encontrado(s) para "${ultimoTermoBuscado}"`;
   grid.innerHTML = "";
 
   if (lista.length === 0) {
     vazio.classList.remove("oculto");
-    const txtVazio = document.getElementById("texto-vazio");
-    txtVazio.textContent = termoBuscado
-      ? `Ainda não temos "${termoBuscado}" com esses filtros no catálogo. Você pode acionar o bot para procurar nas lojas agora.`
-      : "Tente diminuir a nota mínima ou aumentar o preço máximo nos filtros.";
+    document.getElementById("texto-vazio").textContent =
+      `Nenhum item de "${ultimoTermoBuscado}" passou nos filtros atuais. Tente diminuir a nota mínima ou aumentar o preço máximo.`;
     return;
   }
 
@@ -164,88 +185,33 @@ function renderizarProdutos(lista, termoBuscado) {
   }
 }
 
-async function solicitarBuscaAoBot() {
-  const termo = document.getElementById("input-busca").value.trim();
-  const feedback = document.getElementById("feedback-pedido-bot");
-  feedback.classList.remove("oculto");
-
-  if (!termo) {
-    feedback.textContent = "Digite o nome do produto na barra de pesquisa acima antes de acionar o bot.";
-    return;
-  }
-
-  if (!configSite.webhook_busca_bot) {
-    feedback.textContent = `Pedido registrado localmente para "${termo}". Rode no Termux: python scripts/buscador_ofertas.py "${termo}"`;
-    return;
-  }
-
-  feedback.textContent = `Enviando pedido de busca por "${termo}" para o bot...`;
-  try {
-    const resp = await fetch(configSite.webhook_busca_bot, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        content: `🔎 **Nova solicitação de busca no site:** \`${termo}\``
-      })
-    });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    feedback.textContent = `Pedido enviado ao bot! Em instantes "${termo}" aparecerá no catálogo.`;
-  } catch (err) {
-    feedback.textContent = `Não foi possível acionar o webhook agora (${err.message}). Você ainda pode rodar o script no Termux.`;
-  }
-}
-
 async function iniciar() {
   try {
     const respCfg = await fetch("data/config.json", { cache: "no-store" });
-    if (respCfg.ok) {
-      configSite = await respCfg.json();
-    }
-  } catch (_) {
-    // Segue com config padrao sem quebrar o site
-  }
-
-  try {
-    const resp = await fetch("data/produtos.json", { cache: "no-store" });
-    if (!resp.ok) throw new Error(`Falha ao carregar catálogo (HTTP ${resp.status})`);
-    const dados = await resp.json();
-
-    const listaBruta = Array.isArray(dados.produtos) ? dados.produtos : Array.isArray(dados) ? dados : [];
-    todosProdutos = listaBruta.map(validarProduto).filter(Boolean);
-
-    if (dados.atualizado_em) {
-      document.getElementById("ultima-atualizacao").textContent = `Atualizado em: ${dados.atualizado_em}`;
-    }
-    exibirErro("");
-  } catch (err) {
-    todosProdutos = [];
-    exibirErro(`Erro ao carregar os produtos: ${err.message}. Verifique o arquivo data/produtos.json.`);
-  }
+    if (respCfg.ok) configSite = await respCfg.json();
+  } catch (_) {}
 
   document.getElementById("form-busca").addEventListener("submit", (e) => {
     e.preventDefault();
-    aplicarFiltros();
+    executarPesquisa(document.getElementById("input-busca").value);
   });
 
-  ["input-busca", "filtro-ordenar", "filtro-loja", "filtro-estrelas", "filtro-preco-max", "filtro-frete-gratis"].forEach((id) => {
+  ["filtro-ordenar", "filtro-loja", "filtro-estrelas", "filtro-preco-max", "filtro-frete-gratis"].forEach((id) => {
     const el = document.getElementById(id);
-    el.addEventListener("input", aplicarFiltros);
-    el.addEventListener("change", aplicarFiltros);
+    el.addEventListener("input", aplicarFiltrosLocais);
+    el.addEventListener("change", aplicarFiltrosLocais);
   });
 
   document.getElementById("btn-limpar-filtros").addEventListener("click", () => {
-    document.getElementById("input-busca").value = "";
     document.getElementById("filtro-ordenar").value = "custo-beneficio";
     document.getElementById("filtro-loja").value = "todas";
     document.getElementById("filtro-estrelas").value = "4.5";
     document.getElementById("filtro-preco-max").value = "";
     document.getElementById("filtro-frete-gratis").checked = false;
-    aplicarFiltros();
+    aplicarFiltrosLocais();
   });
 
-  document.getElementById("btn-pedir-bot").addEventListener("click", solicitarBuscaAoBot);
-
-  aplicarFiltros();
+  executarPesquisa("ofertas em destaque");
 }
 
 iniciar();
