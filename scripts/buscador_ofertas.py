@@ -10,13 +10,11 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARQ_PRODUTOS = os.path.join(BASE_DIR, "data", "produtos.json")
 ARQ_CONFIG = os.path.join(BASE_DIR, "data", "config.json")
 
-
 def carregar_config() -> dict:
     if not os.path.exists(ARQ_CONFIG):
         return {}
     with open(ARQ_CONFIG, "r", encoding="utf-8") as f:
         return json.load(f)
-
 
 def carregar_produtos_atuais() -> list[dict]:
     if not os.path.exists(ARQ_PRODUTOS):
@@ -25,8 +23,7 @@ def carregar_produtos_atuais() -> list[dict]:
         dados = json.load(f)
         return dados.get("produtos", []) if isinstance(dados, dict) else []
 
-
-def buscar_mercado_livre(termo: str, limite: int = 12, tag_afiliado: str = "") -> list[dict]:
+def buscar_mercado_livre(termo: str, limite: int = 15, tag_afiliado: str = "") -> list[dict]:
     query = urllib.parse.quote(termo)
     url = f"https://api.mercadolibre.com/sites/MLB/search?q={query}&limit={limite}&sort=relevance"
     req = urllib.request.Request(
@@ -44,12 +41,9 @@ def buscar_mercado_livre(termo: str, limite: int = 12, tag_afiliado: str = "") -
 
         preco_orig = float(item.get("original_price") or preco_atual)
         reviews = item.get("reviews") or {}
-        estrelas = float(reviews.get("rating_average") or 4.7)
-        total_av = int(reviews.get("total") or item.get("sold_quantity") or 10)
-
-        # Filtra apenas itens bem avaliados
-        if estrelas < 4.3:
-            continue
+        # Aceita nota padrao caso o produto nao tenha avaliacao formal na API
+        estrelas = float(reviews.get("rating_average") or 4.5)
+        total_av = int(reviews.get("total") or item.get("sold_quantity") or 5)
 
         thumb = str(item.get("thumbnail") or "").replace("http://", "https://").replace("-I.jpg", "-O.jpg")
         link = str(item.get("permalink") or "")
@@ -72,10 +66,8 @@ def buscar_mercado_livre(termo: str, limite: int = 12, tag_afiliado: str = "") -
             "tags": [termo.lower()],
         })
 
-    # Ordena priorizando mais estrelas e menor preco
     encontrados.sort(key=lambda x: (-x["estrelas"], x["preco_atual"]))
-    return encontrados[:8]
-
+    return encontrados[:12]
 
 def salvar_catalogo(produtos: list[dict]) -> None:
     agora = datetime.datetime.now().strftime("%d/%m/%Y %H:%M")
@@ -86,39 +78,24 @@ def salvar_catalogo(produtos: list[dict]) -> None:
     with open(ARQ_PRODUTOS, "w", encoding="utf-8") as f:
         json.dump(saida, f, ensure_ascii=False, indent=2)
 
-
-def publicar_github(mensagem: str) -> None:
-    try:
-        subprocess.run(["git", "-C", BASE_DIR, "add", "data/produtos.json"], check=True)
-        subprocess.run(["git", "-C", BASE_DIR, "commit", "-m", mensagem], check=False)
-        subprocess.run(["git", "-C", BASE_DIR, "push", "origin", "main"], check=True)
-        print("Catalogo atualizado e enviado ao GitHub Pages!")
-    except Exception as exc:
-        print(f"Aviso ao sincronizar Git: {exc}")
-
-
 def main() -> None:
     cfg = carregar_config()
-    termos = sys.argv[1:] if len(sys.argv) > 1 else ["fone bluetooth", "teclado mecanico", "smartwatch"]
+    termos = sys.argv[1:] if len(sys.argv) > 1 else ["roupas", "fone bluetooth"]
     existentes = {p["id"]: p for p in carregar_produtos_atuais()}
 
     for termo in termos:
-        print(f"Buscando melhores ofertas para: {termo}...")
+        print(f"Buscando ofertas reais para: {termo}...")
         try:
             novos = buscar_mercado_livre(termo, tag_afiliado=cfg.get("afiliado_ml", ""))
             for prod in novos:
                 existentes[prod["id"]] = prod
-            print(f" -> {len(novos)} ofertas selecionadas para '{termo}'.")
+            print(f" -> {len(novos)} ofertas adicionadas para '{termo}'.")
         except Exception as exc:
             print(f" -> Erro ao buscar '{termo}': {exc}")
 
     lista_final = list(existentes.values())
     salvar_catalogo(lista_final)
-    print(f"Total de produtos salvos em data/produtos.json: {len(lista_final)}")
-
-    if "--push" in sys.argv:
-        publicar_github("Atualiza catalogo de ofertas automaticamente")
-
+    print(f"Total atualizado: {len(lista_final)} produtos.")
 
 if __name__ == "__main__":
     main()
