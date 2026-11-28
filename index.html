@@ -12,7 +12,6 @@
       --text-muted: #94a3b8;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
-      --pro-gold: #f59e0b;
       --border: #334155;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -44,44 +43,69 @@
       <p class="sub">Acesse com suas credenciais da Secretaria Escolar Digital</p>
       
       <form onsubmit="realizarLogin(event)">
-        <!-- Linha do RA + Dígito + UF -->
         <div class="input-group">
           <input type="text" id="ra" placeholder="RA" required class="input-ra" maxlength="12">
           <input type="text" id="digito" placeholder="Díg." required class="input-digito" maxlength="2">
           <input type="text" id="uf" value="SP" readonly class="input-uf">
         </div>
 
-        <!-- Campo de Senha -->
         <div style="margin-bottom: 16px;">
           <input type="password" id="senha" placeholder="Senha da Secretaria" required>
         </div>
 
-        <button type="submit" class="btn">Entrar no Sistema</button>
+        <button type="submit" id="btn-entrar" class="btn">Entrar no Sistema</button>
       </form>
 
       <div class="footer-info">
-        🔒 Seus dados são processados com segurança para carregar suas pendências acadêmicas.
+        🔒 Seus dados são processados com segurança no seu servidor local.
       </div>
     </div>
   </div>
 
   <script>
-    function realizarLogin(event) {
+    async function realizarLogin(event) {
       event.preventDefault();
       const ra = document.getElementById("ra").value.trim();
       const digito = document.getElementById("digito").value.trim();
       const senha = document.getElementById("senha").value;
+      const btn = document.getElementById("btn-entrar");
 
       if (!ra || !digito || !senha) {
         alert("Preencha todos os campos.");
         return;
       }
 
-      // Salvamos temporariamente o RA para exibir no painel interno depois
-      localStorage.setItem("usuario_ra", `${ra}-${digito}SP`);
-      
-      alert("Autenticando na Sala do Futuro...");
-      // Aqui o script fará a ponte com o backend no Termux para autenticar e buscar os dados
+      btn.textContent = "Conectando...";
+      btn.disabled = true;
+
+      // URL dinâmica gerada pelo seu Cloudflare Tunnel no Termux
+      const urlServidor = "https://exchanges-def-arrival-advance.trycloudflare.com/api/login";
+
+      try {
+        const resposta = await fetch(urlServidor, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ ra, digito, senha })
+        });
+
+        const resultado = await resposta.json();
+
+        if (resposta.ok) {
+          alert("Sucesso: " + resultado.mensagem);
+          localStorage.setItem("usuario_ra", resultado.aluno);
+          // Aqui você pode redirecionar para a tela interna do painel futuramente
+        } else {
+          alert("Erro: " + resultado.mensagem);
+        }
+      } catch (erro) {
+        alert("Erro de conexão com o servidor no Termux. Verifique se o Flask e o túnel estão rodando.");
+        console.error(erro);
+      } finally {
+        btn.textContent = "Entrar no Sistema";
+        btn.disabled = false;
+      }
     }
   </script>
 </body>
