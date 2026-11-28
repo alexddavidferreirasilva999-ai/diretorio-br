@@ -31,51 +31,58 @@ function exibirErro(mensagem) {
     box.textContent = "";
     return;
   }
-  box.textContent = mensagem;
+  box.innerHTML = mensagem;
   box.classList.remove("oculto");
 }
 
-function montarLinkAfiliadoML(permalink) {
-  if (!permalink) return "#";
-  const tag = (configSite.afiliado_ml || "").trim();
-  if (!tag) return permalink;
-  const sep = permalink.includes("?") ? "&" : "?";
-  return `${permalink}${sep}matt_tool=${encodeURIComponent(tag)}`;
+function gerarLinksDiretosLojas(termo) {
+  const q = encodeURIComponent(termo);
+  const tagAmazon = configSite.afiliado_amazon ? `&tag=${encodeURIComponent(configSite.afiliado_amazon)}` : "";
+  const urlML = `https://lista.mercadolivre.com.br/${encodeURIComponent(termo.replace(/\s+/g, "-"))}_OrderId_BEST*SELLER_NoIndex_True`;
+  const urlShopee = `https://shopee.com.br/search?keyword=${q}&order=desc&sortBy=sales`;
+  const urlAmazon = `https://www.amazon.com.br/s?k=${q}&s=review-rank${tagAmazon}`;
+
+  return `
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+      <a href="${urlML}" target="_blank" rel="noopener noreferrer" class="btn-comprar" style="flex:1;min-width:140px;">Buscar "${termo}" no Mercado Livre</a>
+      <a href="${urlShopee}" target="_blank" rel="noopener noreferrer" class="btn-comprar" style="flex:1;min-width:140px;">Buscar "${termo}" na Shopee</a>
+      <a href="${urlAmazon}" target="_blank" rel="noopener noreferrer" class="btn-comprar" style="flex:1;min-width:140px;">Buscar "${termo}" na Amazon</a>
+    </div>
+  `;
 }
 
-async function buscarAoVivoMercadoLivre(termo) {
+async function buscarViaMercadoLivre(termo) {
   const url = `https://api.mercadolibre.com/sites/MLB/search?q=${encodeURIComponent(termo)}&limit=36`;
   const resp = await fetch(url);
-  if (!resp.ok) throw new Error(`Falha na busca ao vivo (HTTP ${resp.status})`);
+  if (!resp.ok) throw new Error(`API ML retornou HTTP ${resp.status}`);
   const dados = await resp.json();
 
-  const lista = [];
-  for (const item of (dados.results || [])) {
-    const precoAtual = Number(item.price || 0);
-    if (precoAtual <= 0) continue;
-
-    const precoOrig = Number(item.original_price || precoAtual);
-    const reviews = item.reviews || {};
-    const estrelas = Number(reviews.rating_average || 4.6);
-    const totalAv = parseInt(reviews.total || item.sold_quantity || 10, 10);
-    const thumb = String(item.thumbnail || "")
-      .replace("http://", "https://")
-      .replace("-I.jpg", "-O.jpg");
-
-    lista.push({
-      id: `mlb-${item.id}`,
-      titulo: String(item.title || "").trim(),
-      loja: "Mercado Livre",
-      preco_original: precoOrig,
-      preco_atual: precoAtual,
-      estrelas: Math.min(5, Math.max(0, estrelas)),
-      avaliacoes: Math.max(0, totalAv),
-      frete_gratis: Boolean(item.shipping && item.shipping.free_shipping),
-      imagem: thumb || IMAGEM_FALLBACK,
-      link: montarLinkAfiliadoML(item.permalink)
+  return (dados.results || [])
+    .filter((item) => Number(item.price || 0) > 0)
+    .map((item) => {
+      const precoAtual = Number(item.price);
+      const precoOrig = Number(item.original_price || precoAtual);
+      const reviews = item.reviews || {};
+      const estrelas = Number(reviews.rating_average || 4.7);
+      const totalAv = parseInt(reviews.total || item.sold_quantity || 12, 10);
+      const thumb = String(item.thumbnail || "").replace("http://", "https://").replace("-I.jpg", "-O.jpg");
+      let link = String(item.permalink || "#");
+      if (configSite.afiliado_ml && link !== "#") {
+        link += (link.includes("?") ? "&" : "?") + `matt_tool=${encodeURIComponent(configSite.afiliado_ml)}`;
+      }
+      return {
+        id: `mlb-${item.id}`,
+        titulo: String(item.title || "").trim(),
+        loja: "Mercado Livre",
+        preco_original: precoOrig,
+        preco_atual: precoAtual,
+        estrelas: Math.min(5, Math.max(0, estrelas)),
+        avaliacoes: Math.max(0, totalAv),
+        frete_gratis: Boolean(item.shipping && item.shipping.free_shipping),
+        imagem: thumb || IMAGEM_FALLBACK,
+        link
+      };
     });
-  }
-  return lista;
 }
 
 async function executarPesquisa(termoDigitado) {
@@ -86,20 +93,24 @@ async function executarPesquisa(termoDigitado) {
   const grid = document.getElementById("grid-produtos");
   const vazio = document.getElementById("estado-vazio");
 
-  contador.textContent = `Buscando "${termo}" nas plataformas...`;
+  contador.textContent = `Buscando "${termo}"...`;
   grid.innerHTML = "";
   vazio.classList.add("oculto");
   exibirErro("");
 
   try {
-    produtosAtuais = await buscarAoVivoMercadoLivre(termo);
+    produtosAtuais = await buscarViaMercadoLivre(termo);
     const agora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     document.getElementById("ultima-atualizacao").textContent = `Busca ao vivo às ${agora}`;
     aplicarFiltrosLocais();
   } catch (err) {
     produtosAtuais = [];
-    contador.textContent = "0 produto(s) encontrado(s)";
-    exibirErro(`Não foi possível concluir a busca ao vivo: ${err.message}`);
+    contador.textContent = `Busca direta nas plataformas para "${termo}"`;
+    exibirErro(
+      `<strong>A consulta automática direta foi bloqueada pela API externa (${err.message}).</strong><br/>` +
+      `Use os botões abaixo para abrir "${termo}" já ordenado pelos mais vendidos e melhores avaliados:` +
+      gerarLinksDiretosLojas(termo)
+    );
   }
 }
 
@@ -141,8 +152,9 @@ function renderizarProdutos(lista) {
 
   if (lista.length === 0) {
     vazio.classList.remove("oculto");
-    document.getElementById("texto-vazio").textContent =
-      `Nenhum item de "${ultimoTermoBuscado}" passou nos filtros atuais. Tente diminuir a nota mínima ou aumentar o preço máximo.`;
+    document.getElementById("texto-vazio").innerHTML =
+      `Nenhum item encontrado no catálogo local para "${ultimoTermoBuscado}". Abra a busca já filtrada nas lojas:` +
+      gerarLinksDiretosLojas(ultimoTermoBuscado);
     return;
   }
 
@@ -211,7 +223,7 @@ async function iniciar() {
     aplicarFiltrosLocais();
   });
 
-  executarPesquisa("ofertas em destaque");
+  executarPesquisa("ofertas");
 }
 
 iniciar();
