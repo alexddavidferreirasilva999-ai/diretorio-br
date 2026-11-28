@@ -1,107 +1,152 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radar de Ofertas — Melhores Preços e Avaliações</title>
-  <link rel="stylesheet" href="assets/css/style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstudoPro - Painel Acadêmico</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --pro-gold: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding: 16px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+    .container { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 16px; border-radius: 12px; border: 1px solid var(--border); }
+    h1 { font-size: 1.25rem; font-weight: 700; }
+    .badge-status { font-size: 0.75rem; padding: 4px 8px; border-radius: 20px; font-weight: bold; text-transform: uppercase; }
+    .badge-free { background: var(--border); color: var(--text-muted); }
+    .badge-pro { background: var(--pro-gold); color: #000; }
+    
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .card h2 { font-size: 1rem; margin-bottom: 12px; color: var(--text-muted); }
+    
+    .btn { background: var(--accent); color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; transition: background 0.2s; }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-pro { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; }
+    
+    input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-bottom: 8px; }
+    .oculto { display: none !important; }
+    .aviso-congelado { font-size: 0.85rem; color: #facc15; margin-top: 8px; line-height: 1.4; }
+  </style>
 </head>
 <body>
-  <header class="topo">
-    <div class="container">
-      <div class="marca">
-        <span class="badge-live">● BOT ATIVO</span>
-        <h1>Radar de Ofertas</h1>
-        <p>Produtos com mais estrelas e menores preços na Shopee, Mercado Livre e Amazon.</p>
-      </div>
 
-      <form id="form-busca" class="barra-busca" autocomplete="off">
-        <input
-          type="search"
-          id="input-busca"
-          placeholder="Pesquise o que você quer (ex: fone bluetooth, teclado, garrafa térmica...)"
-          aria-label="Pesquisar produto"
-        />
-        <button type="submit" id="btn-buscar">Buscar</button>
-      </form>
+  <div class="container">
+    <header>
+      <h1>📚 EstudoPro</h1>
+      <span id="status-badge" class="badge-status badge-free">Free</span>
+    </header>
+
+    <div class="card">
+      <h2>Suas Metas de Hoje</h2>
+      <div id="lista-tarefas" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem;">
+          <input type="checkbox" style="width: auto; margin: 0;"> Revisar Matéria de Matemática
+        </label>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem;">
+          <input type="checkbox" style="width: auto; margin: 0;"> Fazer Resumo de História
+        </label>
+      </div>
     </div>
-  </header>
 
-  <main class="container layout-principal">
-    <aside class="painel-filtros" aria-label="Filtros de busca">
-      <div class="filtros-header">
-        <h2>Filtros</h2>
-        <button type="button" id="btn-limpar-filtros" class="btn-link">Limpar</button>
+    <div class="card" id="card-pro-area">
+      <h2>Assinatura Pro (R$ 25 / 38 dias)</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+        Desbloqueie ciclos avançados, simulador de desempenho e suporte prioritário. Se o plano expirar, seus dados ficam salvos e congelados com segurança!
+      </p>
+      
+      <div id="secao-ativacao">
+        <input type="text" id="input-token" placeholder="Digite seu código de ativação...">
+        <button class="btn btn-pro" onclick="ativarPro()">Ativar Versão Pro</button>
       </div>
 
-      <div class="grupo-filtro">
-        <label for="filtro-ordenar">Ordenar por</label>
-        <select id="filtro-ordenar">
-          <option value="custo-beneficio">Melhor Custo-Benefício (★ + Preço)</option>
-          <option value="menor-preco">Menor Preço</option>
-          <option value="mais-estrelas">Mais Estrelas (★)</option>
-          <option value="maior-desconto">Maior Desconto (%)</option>
-        </select>
+      <div id="secao-ativo" class="oculto">
+        <p style="font-size: 0.9rem; margin-bottom: 8px; color: #4ade80; font-weight: 600;">✨ Sua conta Pro está ativa!</p>
+        <p id="info-validade" style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;"></p>
       </div>
 
-      <div class="grupo-filtro">
-        <label for="filtro-loja">Plataforma / Loja</label>
-        <select id="filtro-loja">
-          <option value="todas">Todas as lojas</option>
-          <option value="Shopee">Shopee</option>
-          <option value="Mercado Livre">Mercado Livre</option>
-          <option value="Amazon">Amazon</option>
-        </select>
+      <div id="secao-expirado" class="oculto">
+        <p class="aviso-congelado">⚠️ Seu plano Pro expirou. Seus dados continuam salvos e congelados com segurança! Renove para liberar os recursos avançados novamente.</p>
+        <input type="text" id="input-token-renovacao" placeholder="Novo código de ativação..." style="margin-top: 10px;">
+        <button class="btn btn-pro" onclick="ativarPro()">Renovar por R$ 25</button>
       </div>
+    </div>
+  </div>
 
-      <div class="grupo-filtro">
-        <label for="filtro-estrelas">Avaliação mínima</label>
-        <select id="filtro-estrelas">
-          <option value="0">Qualquer nota</option>
-          <option value="4.8">4.8 ★ ou mais</option>
-          <option value="4.5" selected>4.5 ★ ou mais</option>
-          <option value="4.0">4.0 ★ ou mais</option>
-        </select>
-      </div>
+  <script>
+    function obterDeviceId() {
+      let did = localStorage.getItem("estudo_device_id");
+      if (!did) {
+        did = "dev_" + Math.random().toString(36).substring(2) + Date.now().toString(36);
+        localStorage.setItem("estudo_device_id", did);
+      }
+      return did;
+    }
 
-      <div class="grupo-filtro">
-        <label for="filtro-preco-max">Preço máximo (R$)</label>
-        <input
-          type="number"
-          id="filtro-preco-max"
-          min="1"
-          step="1"
-          placeholder="Ex: 150"
-        />
-      </div>
+    function verificarAssinatura() {
+      const dadosPro = JSON.parse(localStorage.getItem("estudo_pro_dados") || "null");
+      const badge = document.getElementById("status-badge");
+      const ativacao = document.getElementById("secao-ativacao");
+      const ativo = document.getElementById("secao-ativo");
+      const expirado = document.getElementById("secao-expirado");
 
-      <div class="grupo-filtro check-inline">
-        <input type="checkbox" id="filtro-frete-gratis" />
-        <label for="filtro-frete-gratis">Apenas Frete Grátis / Full</label>
-      </div>
-    </aside>
+      if (!dadosPro) {
+        badge.className = "badge-status badge-free";
+        badge.textContent = "Free";
+        ativacao.classList.remove("oculto");
+        ativo.classList.add("oculto");
+        expirado.classList.add("oculto");
+        return;
+      }
 
-    <section class="area-resultados">
-      <div class="status-bar">
-        <span id="contador-resultados">Carregando ofertas...</span>
-        <span id="ultima-atualizacao" class="texto-suave"></span>
-      </div>
+      const agora = new Date().getTime();
+      if (agora < dadosPro.expiraEm) {
+        badge.className = "badge-status badge-pro";
+        badge.textContent = "Pro";
+        ativacao.classList.add("oculto");
+        expirado.classList.add("oculto");
+        ativo.classList.remove("oculto");
+        
+        const diasRestantes = Math.ceil((dadosPro.expiraEm - agora) / (1000 * 60 * 60 * 24));
+        document.getElementById("info-validade").textContent = `Expira em ${diasRestantes} dia(s). Dispositivo vinculado com segurança.`;
+      } else {
+        badge.className = "badge-status badge-free";
+        badge.textContent = "Pro Expirado";
+        ativacao.classList.add("oculto");
+        ativo.classList.add("oculto");
+        expirado.classList.remove("oculto");
+      }
+    }
 
-      <div id="alerta-erro" class="alerta alerta-erro oculto" role="alert"></div>
+    function ativarPro() {
+      const inputId = document.getElementById("input-token").value.trim() || document.getElementById("input-token-renovacao").value.trim();
+      if (!inputId) {
+        alert("Digite um código de ativação válido.");
+        return;
+      }
 
-      <div id="grid-produtos" class="grid-produtos"></div>
+      const trintaOitoDiasMs = 38 * 24 * 60 * 60 * 1000;
+      const expiracao = new Date().getTime() + trintaOitoDiasMs;
 
-      <div id="estado-vazio" class="estado-vazio oculto">
-        <h3>Nenhum produto encontrado com esses filtros</h3>
-        <p id="texto-vazio">Tente ajustar o preço máximo ou pedir para o bot procurar esse item nas plataformas.</p>
-        <button type="button" id="btn-pedir-bot" class="btn-secundario">
-          Acionar Bot para Buscar Este Produto
-        </button>
-        <p id="feedback-pedido-bot" class="feedback-bot oculto"></p>
-      </div>
-    </section>
-  </main>
+      const dadosPro = {
+        token: inputId,
+        deviceId: obterDeviceId(),
+        expiraEm: expiracao
+      };
 
-  <script src="assets/js/app.js?v=2"></script>
+      localStorage.setItem("estudo_pro_dados", JSON.stringify(dadosPro));
+      alert("Plano Pro ativado com sucesso por 38 dias!");
+      verificarAssinatura();
+    }
+
+    window.addEventListener("DOMContentLoaded", verificarAssinatura);
+  </script>
 </body>
 </html>
