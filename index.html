@@ -3,38 +3,105 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diretório BR — Login</title>
-  <link rel="stylesheet" href="./assets/css/theme.css" />
+  <title>Radar de Ofertas — Melhores Preços e Avaliações</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <span class="brand">DIRETORIO BR</span>
+  <header class="topo">
+    <div class="container">
+      <div class="marca">
+        <span class="badge-live">● BOT ATIVO</span>
+        <h1>Radar de Ofertas</h1>
+        <p>Produtos com mais estrelas e menores preços na Shopee, Mercado Livre e Amazon.</p>
+      </div>
+
+      <form id="form-busca" class="barra-busca" autocomplete="off">
+        <input
+          type="search"
+          id="input-busca"
+          placeholder="Pesquise o que você quer (ex: fone bluetooth, teclado, garrafa térmica...)"
+          aria-label="Pesquisar produto"
+        />
+        <button type="submit" id="btn-buscar">Buscar</button>
+      </form>
+    </div>
   </header>
 
-  <main class="container" style="max-width: 420px; margin-top: 40px;">
-    <section class="card">
-      <h1 style="margin-bottom: 8px;">Entrar no Diretório</h1>
-      <p style="color: var(--texto-suave); margin-bottom: 20px; font-size: 0.92rem;">
-        Faça login com seu e-mail e senha para acessar o painel.
-      </p>
+  <main class="container layout-principal">
+    <aside class="painel-filtros" aria-label="Filtros de busca">
+      <div class="filtros-header">
+        <h2>Filtros</h2>
+        <button type="button" id="btn-limpar-filtros" class="btn-link">Limpar</button>
+      </div>
 
-      <form id="form-login" style="display: flex; flex-direction: column; gap: 14px;">
-        <div>
-          <label for="email" style="display:block; margin-bottom:6px; font-size:0.9rem;">E-mail</label>
-          <input id="email" type="email" required placeholder="seu@email.com"
-            style="width:100%; padding:11px; border-radius:8px; border:1px solid var(--vermelho-escuro); background:#09090b; color:#fff;" />
-        </div>
-        <div>
-          <label for="senha" style="display:block; margin-bottom:6px; font-size:0.9rem;">Senha</label>
-          <input id="senha" type="password" required placeholder="••••••••"
-            style="width:100%; padding:11px; border-radius:8px; border:1px solid var(--vermelho-escuro); background:#09090b; color:#fff;" />
-        </div>
-        <button type="submit" class="btn-vermelho">Entrar</button>
-      </form>
+      <div class="grupo-filtro">
+        <label for="filtro-ordenar">Ordenar por</label>
+        <select id="filtro-ordenar">
+          <option value="custo-beneficio">Melhor Custo-Benefício (★ + Preço)</option>
+          <option value="menor-preco">Menor Preço</option>
+          <option value="mais-estrelas">Mais Estrelas (★)</option>
+          <option value="maior-desconto">Maior Desconto (%)</option>
+        </select>
+      </div>
+
+      <div class="grupo-filtro">
+        <label for="filtro-loja">Plataforma / Loja</label>
+        <select id="filtro-loja">
+          <option value="todas">Todas as lojas</option>
+          <option value="Shopee">Shopee</option>
+          <option value="Mercado Livre">Mercado Livre</option>
+          <option value="Amazon">Amazon</option>
+        </select>
+      </div>
+
+      <div class="grupo-filtro">
+        <label for="filtro-estrelas">Avaliação mínima</label>
+        <select id="filtro-estrelas">
+          <option value="0">Qualquer nota</option>
+          <option value="4.8">4.8 ★ ou mais</option>
+          <option value="4.5" selected>4.5 ★ ou mais</option>
+          <option value="4.0">4.0 ★ ou mais</option>
+        </select>
+      </div>
+
+      <div class="grupo-filtro">
+        <label for="filtro-preco-max">Preço máximo (R$)</label>
+        <input
+          type="number"
+          id="filtro-preco-max"
+          min="1"
+          step="1"
+          placeholder="Ex: 150"
+        />
+      </div>
+
+      <div class="grupo-filtro check-inline">
+        <input type="checkbox" id="filtro-frete-gratis" />
+        <label for="filtro-frete-gratis">Apenas Frete Grátis / Full</label>
+      </div>
+    </aside>
+
+    <section class="area-resultados">
+      <div class="status-bar">
+        <span id="contador-resultados">Carregando ofertas...</span>
+        <span id="ultima-atualizacao" class="texto-suave"></span>
+      </div>
+
+      <div id="alerta-erro" class="alerta alerta-erro oculto" role="alert"></div>
+
+      <div id="grid-produtos" class="grid-produtos"></div>
+
+      <div id="estado-vazio" class="estado-vazio oculto">
+        <h3>Nenhum produto encontrado com esses filtros</h3>
+        <p id="texto-vazio">Tente ajustar o preço máximo ou pedir para o bot procurar esse item nas plataformas.</p>
+        <button type="button" id="btn-pedir-bot" class="btn-secundario">
+          Acionar Bot para Buscar Este Produto
+        </button>
+        <p id="feedback-pedido-bot" class="feedback-bot oculto"></p>
+      </div>
     </section>
   </main>
 
-  <script src="./assets/js/storage.js"></script>
-  <script src="./assets/js/login.js"></script>
+  <script src="assets/js/app.js"></script>
 </body>
 </html>
