@@ -3,91 +3,96 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Seraph - Central de Mídia & Playlist</title>
+  <title>Seraph - Central & IA</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --border: #334155;
+      --bg: #050505;
+      --card: #121212;
+      --text: #f5f5f5;
+      --text-muted: #a3a3a3;
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --border: #262626;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background-color: var(--bg); color: var(--text); padding: 16px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
     .container { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 16px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
-    h1 { font-size: 1.25rem; font-weight: 700; text-align: center; margin-bottom: 6px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(220, 38, 38, 0.1); }
+    h1 { font-size: 1.25rem; font-weight: 700; text-align: center; margin-bottom: 6px; color: #ef4444; }
     p.sub { font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-bottom: 16px; }
-    input, select, button { width: 100%; padding: 12px; margin-top: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; }
+    input, select, textarea, button { width: 100%; padding: 12px; margin-top: 8px; border-radius: 8px; border: 1px solid var(--border); background: #0a0a0a; color: var(--text); font-size: 0.95rem; }
+    input:focus, textarea:focus { outline: 1px solid var(--accent); }
     button { background: var(--accent); color: white; font-weight: 600; cursor: pointer; border: none; transition: background 0.2s; }
     button:hover { background: var(--accent-hover); }
-    .playlist-item { background: #0f172a; padding: 12px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .chat-box { height: 150px; overflow-y: auto; background: #0a0a0a; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.85rem; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .playlist-item { background: #0a0a0a; padding: 12px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
     .playlist-info { overflow: hidden; padding-right: 8px; }
     .playlist-info strong { display: block; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .actions { display: flex; gap: 6px; align-items: center; }
-    .btn-sm { width: auto; padding: 6px 10px; margin-top: 0; font-size: 0.8rem; }
+    .btn-sm { width: auto; padding: 6px 10px; margin-top: 0; font-size: 0.8rem; background: #262626; }
+    .btn-sm:hover { background: var(--accent); }
   </style>
 </head>
 <body>
 
   <div class="container">
+    <!-- Card de Mídia -->
     <div class="card">
-      <h1>🎵 Seraph Mídia</h1>
-      <p class="sub">Pesquise e baixe áudios ou vídeos via yt-dlp</p>
+      <h1>⚡ Seraph Mídia</h1>
+      <p class="sub">Baixe direto pelo yt-dlp</p>
       
-      <input type="text" id="url-tunel" placeholder="Cole o link do Cloudflare (ex: https://...trycloudflare.com)" onchange="salvarTunel()">
-      <input type="text" id="termo" placeholder="Digite o nome da música/vídeo ou cole o link...">
+      <input type="text" id="termo" placeholder="Digite o nome da música ou link do YouTube...">
       
       <select id="tipo">
         <option value="audio">Áudio (MP3)</option>
         <option value="video">Vídeo (MP4)</option>
       </select>
 
-      <button onclick="processarMidia()" id="btn-acao">Processar e Baixar</button>
+      <button onclick="processarMidia()" id="btn-acao">Baixar Mídia</button>
     </div>
 
+    <!-- Card de Chat IA / DuckDuckGo -->
     <div class="card">
-      <h3>📑 Minha Playlist Organizada</h3>
+      <h1>🤖 Seraph IA</h1>
+      <p class="sub">Consulte a inteligência artificial</p>
+      
+      <div class="chat-box" id="chat-historico">
+        <div style="color: var(--text-muted);">Faça uma pergunta ou peça algo para a IA...</div>
+      </div>
+      
+      <input type="text" id="pergunta-ia" placeholder="O que deseja pesquisar ou perguntar?">
+      <button onclick="enviarIA()">Enviar para IA</button>
+    </div>
+
+    <!-- Card de Playlist -->
+    <div class="card">
+      <h3>📑 Minhas Mídias Baixadas</h3>
       <div id="lista-playlist">
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px;">Nenhuma mídia adicionada ainda.</p>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px;">Nenhuma mídia baixada ainda.</p>
       </div>
     </div>
   </div>
 
   <script>
+    const servidorUrl = window.location.origin;
     let playlist = JSON.parse(localStorage.getItem("seraph_playlist")) || [];
-    const inputTunel = document.getElementById("url-tunel");
-    inputTunel.value = localStorage.getItem("seraph_tunel") || "";
-
     renderizarPlaylist();
 
-    function salvarTunel() {
-      localStorage.setItem("seraph_tunel", inputTunel.value.trim().replace(/\/$/, ""));
-    }
-
     async function processarMidia() {
-      const tunel = inputTunel.value.trim().replace(/\/$/, "");
       const termo = document.getElementById("termo").value.trim();
       const tipo = document.getElementById("tipo").value;
       const btn = document.getElementById("btn-acao");
 
-      if (!tunel) {
-        alert("Cole o link do túnel do Cloudflare no primeiro campo!");
-        return;
-      }
       if (!termo) {
-        alert("Digite o que deseja pesquisar!");
+        alert("Digite o nome ou link da mídia!");
         return;
       }
 
-      salvarTunel();
-      btn.textContent = "Baixando no Termux...";
+      btn.textContent = "Baixando...";
       btn.disabled = true;
 
       try {
-        const resposta = await fetch(`${tunel}/api/buscar`, {
+        const resposta = await fetch(`${servidorUrl}/api/buscar`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ termo, tipo })
@@ -100,29 +105,53 @@
           localStorage.setItem("seraph_playlist", JSON.stringify(playlist));
           renderizarPlaylist();
           document.getElementById("termo").value = "";
+          alert("Download concluído com sucesso!");
         } else {
           alert("Erro: " + resultado.mensagem);
         }
       } catch (e) {
-        alert("Erro de conexão com o servidor no Termux. Verifique se o Flask e o Cloudflare estão abertos.");
+        alert("Erro de conexão com o servidor Flask no Termux.");
       } finally {
-        btn.textContent = "Processar e Baixar";
+        btn.textContent = "Baixar Mídia";
         btn.disabled = false;
       }
     }
 
+    async function enviarIA() {
+      const input = document.getElementById("pergunta-ia");
+      const pergunta = input.value.trim();
+      const historico = document.getElementById("chat-historico");
+
+      if (!pergunta) return;
+
+      historico.innerHTML += `<div><b>Você:</b> ${pergunta}</div>`;
+      input.value = "";
+      historico.scrollTop = historico.scrollHeight;
+
+      try {
+        const resposta = await fetch(`${servidorUrl}/api/ia`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mensagem: pergunta })
+        });
+        const res = await resposta.json();
+        historico.innerHTML += `<div style="color: #ef4444;"><b>IA:</b> ${res.resposta}</div>`;
+      } catch (e) {
+        historico.innerHTML += `<div style="color: #ef4444;"><b>IA:</b> Erro ao se conectar com o backend.</div>`;
+      }
+      historico.scrollTop = historico.scrollHeight;
+    }
+
     function renderizarPlaylist() {
       const container = document.getElementById("lista-playlist");
-      const tunel = inputTunel.value.trim().replace(/\/$/, "");
-
       if (playlist.length === 0) {
-        container.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px;">Nenhuma mídia adicionada ainda.</p>`;
+        container.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px;">Nenhuma mídia baixada ainda.</p>`;
         return;
       }
 
       container.innerHTML = "";
       playlist.forEach((item, index) => {
-        const linkDownload = tunel ? `${tunel}/downloads_play/${encodeURIComponent(item.arquivo)}` : "#";
+        const linkDownload = `${servidorUrl}/downloads_play/${encodeURIComponent(item.arquivo)}`;
         container.innerHTML += `
           <div class="playlist-item">
             <div class="playlist-info">
@@ -130,26 +159,14 @@
               <span style="font-size: 0.75rem; color: var(--text-muted);">Tipo: ${item.tipo.toUpperCase()}</span>
             </div>
             <div class="actions">
-              <button class="btn-sm" style="background: #475569;" onclick="mover(${index}, -1)">↑</button>
-              <button class="btn-sm" style="background: #475569;" onclick="mover(${index}, 1)">↓</button>
               <a href="${linkDownload}" target="_blank" download style="text-decoration:none;">
-                <button class="btn-sm" style="background: #10b981;">⬇</button>
+                <button class="btn-sm">Baixar</button>
               </a>
-              <button class="btn-sm" style="background: #ef4444;" onclick="remover(${index})">X</button>
+              <button class="btn-sm" onclick="remover(${index})">X</button>
             </div>
           </div>
         `;
       });
-    }
-
-    function mover(index, direcao) {
-      const novoIndex = index + direcao;
-      if (novoIndex < 0 || novoIndex >= playlist.length) return;
-      const temp = playlist[index];
-      playlist[index] = playlist[novoIndex];
-      playlist[novoIndex] = temp;
-      localStorage.setItem("seraph_playlist", JSON.stringify(playlist));
-      renderizarPlaylist();
     }
 
     function remover(index) {
