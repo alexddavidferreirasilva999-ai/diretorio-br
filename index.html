@@ -3,170 +3,160 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Seraph - Central de Mídia & Playlist</title>
+  <title>Seraph RPG - Central da Guilda</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --border: #334155;
+      --bg: #050505;
+      --card: #121212;
+      --text: #f5f5f5;
+      --text-muted: #a3a3a3;
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --border: #262626;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background-color: var(--bg); color: var(--text); padding: 16px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
     .container { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 16px; }
     
-    /* Estilo do Logo */
     .logo-container { display: flex; flex-direction: column; align-items: center; margin-bottom: 4px; }
-    .logo-svg { width: 54px; height: 54px; fill: var(--accent); margin-bottom: 8px; filter: drop-shadow(0 4px 6px rgba(59, 130, 246, 0.3)); }
+    .logo-svg { width: 48px; height: 48px; fill: var(--accent); margin-bottom: 6px; filter: drop-shadow(0 4px 6px rgba(220, 38, 38, 0.3)); }
     
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
-    h1 { font-size: 1.25rem; font-weight: 700; text-align: center; margin-bottom: 4px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(220, 38, 38, 0.1); }
+    h1, h2 { font-size: 1.25rem; font-weight: 700; text-align: center; margin-bottom: 4px; color: #ef4444; }
     p.sub { font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-bottom: 16px; }
-    input, select, button { width: 100%; padding: 12px; margin-top: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; }
+    input, select, button { width: 100%; padding: 12px; margin-top: 8px; border-radius: 8px; border: 1px solid var(--border); background: #0a0a0a; color: var(--text); font-size: 0.95rem; }
     button { background: var(--accent); color: white; font-weight: 600; cursor: pointer; border: none; transition: background 0.2s; }
     button:hover { background: var(--accent-hover); }
-    .playlist-item { background: #0f172a; padding: 12px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-    .playlist-info { overflow: hidden; padding-right: 8px; }
-    .playlist-info strong { display: block; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .actions { display: flex; gap: 6px; align-items: center; }
-    .btn-sm { width: auto; padding: 6px 10px; margin-top: 0; font-size: 0.8rem; }
+    
+    .item-box { background: #0a0a0a; border: 1px solid var(--border); padding: 12px; border-radius: 8px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .item-info strong { display: block; font-size: 0.9rem; color: #f8fafc; }
+    .item-info span { font-size: 0.75rem; color: var(--text-muted); }
+    .btn-sm { width: auto; padding: 8px 14px; margin-top: 0; font-size: 0.85rem; }
   </style>
 </head>
 <body>
 
   <div class="container">
     <div class="card">
-      <!-- Logo Incorporado -->
       <div class="logo-container">
         <svg class="logo-svg" viewBox="0 0 24 24">
           <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
         </svg>
-        <h1>Seraph Mídia</h1>
+        <h1>Seraph Guilda</h1>
       </div>
-      <p class="sub">Pesquise e baixe áudios ou vídeos via yt-dlp</p>
+      <p class="sub">Painel de Sincronização & Loja</p>
       
       <input type="text" id="url-tunel" placeholder="Cole o link do Cloudflare (ex: https://...trycloudflare.com)" onchange="salvarTunel()">
-      <input type="text" id="termo" placeholder="Digite o nome da música/vídeo ou cole o link...">
+      <input type="text" id="discord-id" placeholder="Digite seu ID do Discord (ex: 123456789)">
+      <button onclick="carregarPerfil()">Carregar Perfil</button>
       
-      <select id="tipo">
-        <option value="audio">Áudio (MP3)</option>
-        <option value="video">Vídeo (MP4)</option>
-      </select>
-
-      <button onclick="processarMidia()" id="btn-acao">Processar e Baixar</button>
+      <div id="dados-perfil" style="margin-top: 15px; font-size: 0.9rem; display: none; background: #0a0a0a; padding: 12px; border-radius: 8px; border: 1px solid var(--border);">
+        <p><strong>Nome:</strong> <span id="p-nome"></span></p>
+        <p><strong>Classe:</strong> <span id="p-classe"></span></p>
+        <p><strong>Nível:</strong> <span id="p-nivel"></span> | <strong>XP:</strong> <span id="p-xp"></span></p>
+        <p><strong>Ouro:</strong> <span id="p-ouro"></span> 🪙</p>
+      </div>
     </div>
 
     <div class="card">
-      <h3>📑 Minha Playlist Organizada</h3>
-      <div id="lista-playlist">
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px;">Nenhuma mídia adicionada ainda.</p>
+      <h2>🛒 Loja de Equipamentos</h2>
+      <p class="sub">Itens disponíveis no servidor</p>
+      <div id="lista-loja">
+        <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center;">Insira o link do túnel acima para carregar a loja.</p>
       </div>
     </div>
   </div>
 
   <script>
-    let playlist = JSON.parse(localStorage.getItem("seraph_playlist")) || [];
     const inputTunel = document.getElementById("url-tunel");
-    inputTunel.value = localStorage.getItem("seraph_tunel") || "";
+    inputTunel.value = localStorage.getItem("seraph_rpg_tunel") || "";
 
-    renderizarPlaylist();
+    if (inputTunel.value) {
+      carregarLoja();
+    }
 
     function salvarTunel() {
-      localStorage.setItem("seraph_tunel", inputTunel.value.trim().replace(/\/$/, ""));
+      const url = inputTunel.value.trim().replace(/\/$/, "");
+      localStorage.setItem("seraph_rpg_tunel", url);
+      if (url) carregarLoja();
     }
 
-    async function processarMidia() {
+    async function carregarPerfil() {
       const tunel = inputTunel.value.trim().replace(/\/$/, "");
-      const termo = document.getElementById("termo").value.trim();
-      const tipo = document.getElementById("tipo").value;
-      const btn = document.getElementById("btn-acao");
+      const idDiscord = document.getElementById("discord-id").value.trim();
 
-      if (!tunel) {
-        alert("Cole o link do túnel do Cloudflare no primeiro campo!");
-        return;
-      }
-      if (!termo) {
-        alert("Digite o que deseja pesquisar!");
-        return;
-      }
-
-      salvarTunel();
-      btn.textContent = "Baixando no Termux...";
-      btn.disabled = true;
+      if (!tunel) { alert("Cole o link do túnel do Cloudflare!"); return; }
+      if (!idDiscord) { alert("Digite o seu ID do Discord!"); return; }
 
       try {
-        const resposta = await fetch(`${tunel}/api/buscar`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ termo, tipo })
-        });
-
-        const resultado = await resposta.json();
-
-        if (resposta.ok) {
-          playlist.push({ titulo: resultado.titulo, arquivo: resultado.arquivo, tipo: resultado.tipo });
-          localStorage.setItem("seraph_playlist", JSON.stringify(playlist));
-          renderizarPlaylist();
-          document.getElementById("termo").value = "";
+        const res = await fetch(`${tunel}/api/perfil/${idDiscord}`);
+        const data = await res.json();
+        if (res.ok) {
+          document.getElementById("p-nome").textContent = data.nome;
+          document.getElementById("p-classe").textContent = data.classe;
+          document.getElementById("p-nivel").textContent = data.nivel;
+          document.getElementById("p-xp").textContent = data.xp;
+          document.getElementById("p-ouro").textContent = data.ouro;
+          document.getElementById("dados-perfil").style.display = "block";
         } else {
-          alert("Erro: " + resultado.mensagem);
+          alert(data.mensagem);
         }
       } catch (e) {
-        alert("Erro de conexão com o servidor no Termux. Verifique se o Flask e o Cloudflare estão abertos.");
-      } finally {
-        btn.textContent = "Processar e Baixar";
-        btn.disabled = false;
+        alert("Erro ao conectar com o servidor no Termux.");
       }
     }
 
-    function renderizarPlaylist() {
-      const container = document.getElementById("lista-playlist");
+    async function carregarLoja() {
       const tunel = inputTunel.value.trim().replace(/\/$/, "");
+      if (!tunel) return;
 
-      if (playlist.length === 0) {
-        container.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px;">Nenhuma mídia adicionada ainda.</p>`;
-        return;
+      try {
+        const res = await fetch(`${tunel}/api/loja`);
+        const itens = await res.json();
+        const container = document.getElementById("lista-loja");
+        container.innerHTML = "";
+
+        if (itens.length === 0) {
+          container.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center;">Nenhum item na loja.</p>`;
+          return;
+        }
+
+        itens.forEach(item => {
+          container.innerHTML += `
+            <div class="item-box">
+              <div class="item-info">
+                <strong>${item[1]} (${item[2].toUpperCase()})</strong>
+                <span>${item[4]} — Preço: ${item[3]} 🪙</span>
+              </div>
+              <button class="btn-sm" onclick="comprar(${item[0]})">Comprar</button>
+            </div>
+          `;
+        });
+      } catch (e) {
+        console.error("Erro ao carregar loja");
       }
-
-      container.innerHTML = "";
-      playlist.forEach((item, index) => {
-        const linkDownload = tunel ? `${tunel}/downloads_play/${encodeURIComponent(item.arquivo)}` : "#";
-        container.innerHTML += `
-          <div class="playlist-item">
-            <div class="playlist-info">
-              <strong>${index + 1}. ${item.titulo}</strong>
-              <span style="font-size: 0.75rem; color: var(--text-muted);">Tipo: ${item.tipo.toUpperCase()}</span>
-            </div>
-            <div class="actions">
-              <button class="btn-sm" style="background: #475569;" onclick="mover(${index}, -1)">↑</button>
-              <button class="btn-sm" style="background: #475569;" onclick="mover(${index}, 1)">↓</button>
-              <a href="${linkDownload}" target="_blank" download style="text-decoration:none;">
-                <button class="btn-sm" style="background: #10b981;">⬇</button>
-              </a>
-              <button class="btn-sm" style="background: #ef4444;" onclick="remover(${index})">X</button>
-            </div>
-          </div>
-        `;
-      });
     }
 
-    function mover(index, direcao) {
-      const novoIndex = index + direcao;
-      if (novoIndex < 0 || novoIndex >= playlist.length) return;
-      const temp = playlist[index];
-      playlist[index] = playlist[novoIndex];
-      playlist[novoIndex] = temp;
-      localStorage.setItem("seraph_playlist", JSON.stringify(playlist));
-      renderizarPlaylist();
-    }
+    async function comprar(itemId) {
+      const tunel = inputTunel.value.trim().replace(/\/$/, "");
+      const idDiscord = document.getElementById("discord-id").value.trim();
 
-    function remover(index) {
-      playlist.splice(index, 1);
-      localStorage.setItem("seraph_playlist", JSON.stringify(playlist));
-      renderizarPlaylist();
+      if (!tunel) { alert("Cole o link do túnel do Cloudflare!"); return; }
+      if (!idDiscord) { alert("Digite seu ID do Discord na parte superior!"); return; }
+
+      try {
+        const res = await fetch(`${tunel}/api/comprar`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id_discord: idDiscord, item_id: itemId })
+        });
+
+        const data = await res.json();
+        alert(data.mensagem);
+        if (res.ok) carregarPerfil();
+      } catch (e) {
+        alert("Erro ao realizar a compra.");
+      }
     }
   </script>
 </body>
