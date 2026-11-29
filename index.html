@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sala do Futuro - Painel do Aluno</title>
+  <title>Seraph - Central de Mídia & Playlist</title>
   <style>
     :root {
       --bg: #0f172a;
-      --card-bg: #1e293b;
+      --card: #1e293b;
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --accent: #3b82f6;
@@ -16,127 +16,146 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background-color: var(--bg); color: var(--text); padding: 16px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
-    .container { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
-    
-    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+    .container { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
     h1 { font-size: 1.25rem; font-weight: 700; text-align: center; margin-bottom: 6px; }
-    p.sub { font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
-    
-    .input-group { display: flex; gap: 8px; margin-bottom: 12px; }
-    input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; }
-    
-    .input-ra { flex: 3; }
-    .input-digito { flex: 1; text-align: center; }
-    .input-uf { flex: 1; text-align: center; text-transform: uppercase; background: #334155; font-weight: bold; }
-
-    .btn { background: var(--accent); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; transition: background 0.2s; font-size: 0.95rem; }
-    .btn:hover { background: var(--accent-hover); }
-    
-    .oculto { display: none !important; }
-    .tarefa-item { background: #0f172a; padding: 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--border); }
+    p.sub { font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-bottom: 16px; }
+    input, select, button { width: 100%; padding: 12px; margin-top: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; }
+    button { background: var(--accent); color: white; font-weight: 600; cursor: pointer; border: none; transition: background 0.2s; }
+    button:hover { background: var(--accent-hover); }
+    .playlist-item { background: #0f172a; padding: 12px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .playlist-info { overflow: hidden; padding-right: 8px; }
+    .playlist-info strong { display: block; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .actions { display: flex; gap: 6px; align-items: center; }
+    .btn-sm { width: auto; padding: 6px 10px; margin-top: 0; font-size: 0.8rem; }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <!-- TELA DE LOGIN -->
-    <div class="card" id="secao-login">
-      <h1>🎒 Sala do Futuro</h1>
-      <p class="sub">Acesse com suas credenciais da Secretaria Escolar Digital</p>
+    <div class="card">
+      <h1>🎵 Seraph Mídia</h1>
+      <p class="sub">Pesquise e baixe áudios ou vídeos via yt-dlp</p>
       
-      <form onsubmit="realizarLogin(event)">
-        <div class="input-group">
-          <input type="text" id="ra" placeholder="RA" required class="input-ra" maxlength="12">
-          <input type="text" id="digito" placeholder="Díg." required class="input-digito" maxlength="2">
-          <input type="text" id="uf" value="SP" readonly class="input-uf">
-        </div>
+      <input type="text" id="url-tunel" placeholder="Cole o link do Cloudflare (ex: https://...trycloudflare.com)" onchange="salvarTunel()">
+      <input type="text" id="termo" placeholder="Digite o nome da música/vídeo ou cole o link...">
+      
+      <select id="tipo">
+        <option value="audio">Áudio (MP3)</option>
+        <option value="video">Vídeo (MP4)</option>
+      </select>
 
-        <div style="margin-bottom: 16px;">
-          <input type="password" id="senha" placeholder="Senha da Secretaria" required>
-        </div>
-
-        <button type="submit" id="btn-entrar" class="btn">Entrar no Sistema</button>
-      </form>
+      <button onclick="processarMidia()" id="btn-acao">Processar e Baixar</button>
     </div>
 
-    <!-- TELA DO PAINEL DE TAREFAS (Aparece após o login) -->
-    <div class="card oculto" id="secao-painel">
-      <h1>📚 Suas Tarefas</h1>
-      <p class="sub" id="info-aluno">Carregando dados...</p>
-      
-      <div id="lista-pendencias">
-        <!-- As tarefas puxadas do servidor aparecem aqui -->
+    <div class="card">
+      <h3>📑 Minha Playlist Organizada</h3>
+      <div id="lista-playlist">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px;">Nenhuma mídia adicionada ainda.</p>
       </div>
-
-      <button class="btn" onclick="sair()" style="background: #ef4444; margin-top: 12px;">Sair / Trocar Conta</button>
     </div>
   </div>
 
   <script>
-    async function realizarLogin(event) {
-      event.preventDefault();
-      const ra = document.getElementById("ra").value.trim();
-      const digito = document.getElementById("digito").value.trim();
-      const senha = document.getElementById("senha").value;
-      const btn = document.getElementById("btn-entrar");
+    let playlist = JSON.parse(localStorage.getItem("seraph_playlist")) || [];
+    const inputTunel = document.getElementById("url-tunel");
+    inputTunel.value = localStorage.getItem("seraph_tunel") || "";
 
-      if (!ra || !digito || !senha) {
-        alert("Preencha todos os campos.");
+    renderizarPlaylist();
+
+    function salvarTunel() {
+      localStorage.setItem("seraph_tunel", inputTunel.value.trim().replace(/\/$/, ""));
+    }
+
+    async function processarMidia() {
+      const tunel = inputTunel.value.trim().replace(/\/$/, "");
+      const termo = document.getElementById("termo").value.trim();
+      const tipo = document.getElementById("tipo").value;
+      const btn = document.getElementById("btn-acao");
+
+      if (!tunel) {
+        alert("Cole o link do túnel do Cloudflare no primeiro campo!");
+        return;
+      }
+      if (!termo) {
+        alert("Digite o que deseja pesquisar!");
         return;
       }
 
-      btn.textContent = "Sincronizando...";
+      salvarTunel();
+      btn.textContent = "Baixando no Termux...";
       btn.disabled = true;
 
-      const urlServidor = "https://exchanges-def-arrival-advance.trycloudflare.com/api/login";
-
       try {
-        const resposta = await fetch(urlServidor, {
+        const resposta = await fetch(`${tunel}/api/buscar`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ra, digito, senha })
+          body: JSON.stringify({ termo, tipo })
         });
 
         const resultado = await resposta.json();
 
         if (resposta.ok) {
-          // Salva na sessão do navegador
-          localStorage.setItem("usuario_logado", resultado.aluno);
-          
-          // Preenche as tarefas na tela
-          const containerTarefas = document.getElementById("lista-pendencias");
-          containerTarefas.innerHTML = "";
-          
-          resultado.tarefas.forEach(t => {
-            containerTarefas.innerHTML += `
-              <div class="tarefa-item">
-                <strong>${t.materia}</strong>
-                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">${t.titulo}</p>
-              </div>
-            `;
-          });
-
-          document.getElementById("info-aluno").textContent = `Aluno: ${resultado.aluno}`;
-
-          // Alterna as telas
-          document.getElementById("secao-login").classList.add("oculto");
-          document.getElementById("secao-painel").classList.remove("oculto");
+          playlist.push({ titulo: resultado.titulo, arquivo: resultado.arquivo, tipo: resultado.tipo });
+          localStorage.setItem("seraph_playlist", JSON.stringify(playlist));
+          renderizarPlaylist();
+          document.getElementById("termo").value = "";
         } else {
           alert("Erro: " + resultado.mensagem);
         }
-      } catch (erro) {
-        alert("Erro de conexão com o servidor no Termux.");
-        console.error(erro);
+      } catch (e) {
+        alert("Erro de conexão com o servidor no Termux. Verifique se o Flask e o Cloudflare estão abertos.");
       } finally {
-        btn.textContent = "Entrar no Sistema";
+        btn.textContent = "Processar e Baixar";
         btn.disabled = false;
       }
     }
 
-    function sair() {
-      localStorage.removeItem("usuario_logado");
-      document.getElementById("secao-painel").classList.add("oculto");
-      document.getElementById("secao-login").classList.remove("oculto");
+    function renderizarPlaylist() {
+      const container = document.getElementById("lista-playlist");
+      const tunel = inputTunel.value.trim().replace(/\/$/, "");
+
+      if (playlist.length === 0) {
+        container.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px;">Nenhuma mídia adicionada ainda.</p>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      playlist.forEach((item, index) => {
+        const linkDownload = tunel ? `${tunel}/downloads_play/${encodeURIComponent(item.arquivo)}` : "#";
+        container.innerHTML += `
+          <div class="playlist-item">
+            <div class="playlist-info">
+              <strong>${index + 1}. ${item.titulo}</strong>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Tipo: ${item.tipo.toUpperCase()}</span>
+            </div>
+            <div class="actions">
+              <button class="btn-sm" style="background: #475569;" onclick="mover(${index}, -1)">↑</button>
+              <button class="btn-sm" style="background: #475569;" onclick="mover(${index}, 1)">↓</button>
+              <a href="${linkDownload}" target="_blank" download style="text-decoration:none;">
+                <button class="btn-sm" style="background: #10b981;">⬇</button>
+              </a>
+              <button class="btn-sm" style="background: #ef4444;" onclick="remover(${index})">X</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function mover(index, direcao) {
+      const novoIndex = index + direcao;
+      if (novoIndex < 0 || novoIndex >= playlist.length) return;
+      const temp = playlist[index];
+      playlist[index] = playlist[novoIndex];
+      playlist[novoIndex] = temp;
+      localStorage.setItem("seraph_playlist", JSON.stringify(playlist));
+      renderizarPlaylist();
+    }
+
+    function remover(index) {
+      playlist.splice(index, 1);
+      localStorage.setItem("seraph_playlist", JSON.stringify(playlist));
+      renderizarPlaylist();
     }
   </script>
 </body>
